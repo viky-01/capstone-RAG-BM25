@@ -274,6 +274,7 @@ def page_search():
             ("dense", "Dense — semantic embeddings"),
             ("hybrid", "Hybrid — BM25 + dense (RRF)"),
             ("reranked", "Reranked — hybrid + Cohere rerank"),
+            ("compare", "Compare All — Show all 4 searches side-by-side"),
         ],
         format_func=lambda x: x[1],
     )
@@ -291,8 +292,24 @@ def page_search():
             st.warning("No results returned.")
             return
 
-        st.success(f"Found {len(results)} result(s)")
-        st.dataframe(results, use_container_width=True, hide_index=True)
+        if mode[0] == "compare":
+            st.success("Comparison complete")
+            c1, c2, c3, c4 = st.columns(4)
+            with c1:
+                st.markdown("**BM25**")
+                st.dataframe(results.get("bm25", []), use_container_width=True, hide_index=True)
+            with c2:
+                st.markdown("**Dense**")
+                st.dataframe(results.get("dense", []), use_container_width=True, hide_index=True)
+            with c3:
+                st.markdown("**Hybrid**")
+                st.dataframe(results.get("hybrid", []), use_container_width=True, hide_index=True)
+            with c4:
+                st.markdown("**Reranked**")
+                st.dataframe(results.get("reranked", []), use_container_width=True, hide_index=True)
+        else:
+            st.success(f"Found {len(results)} result(s)")
+            st.dataframe(results, use_container_width=True, hide_index=True)
 
 
 def page_ask():

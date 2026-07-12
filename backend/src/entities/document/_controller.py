@@ -24,6 +24,7 @@ class DocumentController(BaseController):
         self.router.add_api_route("/search/dense", self.dense_search, methods=["GET"])
         self.router.add_api_route("/search/hybrid", self.hybrid_search, methods=["GET"])
         self.router.add_api_route("/search/reranked", self.reranked_search, methods=["GET"])
+        self.router.add_api_route("/search/compare", self.compare_search, methods=["GET"])
         self.router.add_api_route("/search/ask", self.ask, methods=["GET"])
         self.router.add_api_route("/upload", self.upload_file, methods=["POST"])
         self.router.add_api_route("/status/{document_id}", self.get_status, methods=["GET"])
@@ -67,6 +68,11 @@ class DocumentController(BaseController):
         if not q:
             raise HTTPException(status_code=400, detail="Query parameter 'q' is required.")
         return await self.service.reranked_search(q, top_k=top_k)
+
+    async def compare_search(self, q: str, top_k: int = Query(5)):
+        if not q:
+            raise HTTPException(status_code=400, detail="Query parameter 'q' is required.")
+        return await self.service.compare_search(q, top_k=top_k)
 
     async def ask(self, q: str, top_k: int = Query(5)):
         if not q:

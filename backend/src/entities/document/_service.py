@@ -62,6 +62,21 @@ class DocumentService(BaseService):
     async def reranked_search(self, q: str, top_k: int = 5) -> list[dict]:
         return await self.chunk_service.reranked_search(q, top_k=top_k)
 
+    async def compare_search(self, q: str, top_k: int = 5) -> dict:
+        import asyncio
+        bm25, dense, hybrid, reranked = await asyncio.gather(
+            self.bm25_search(q, top_k=top_k),
+            self.dense_search(q, top_k=top_k),
+            self.hybrid_search(q, top_k=top_k),
+            self.reranked_search(q, top_k=top_k),
+        )
+        return {
+            "bm25": bm25,
+            "dense": dense,
+            "hybrid": hybrid,
+            "reranked": reranked,
+        }
+
     async def get_status(self, document_id: int) -> dict:
         doc = await self.repository.get(document_id)
         if not doc:
