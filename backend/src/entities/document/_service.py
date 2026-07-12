@@ -51,16 +51,20 @@ class DocumentService(BaseService):
         return await super().delete(id=id)
 
     async def bm25_search(self, q: str, top_k: int = 20) -> list[dict]:
-        return await self.chunk_service.bm25_search(q, top_k=top_k)
+        results = await self.chunk_service.bm25_search(q, top_k=top_k)
+        return await self.chunk_service._add_document_names(results)
 
     async def dense_search(self, q: str, top_k: int = 20) -> list[dict]:
-        return await self.chunk_service.dense_search(q, top_k=top_k)
+        results = await self.chunk_service.dense_search(q, top_k=top_k)
+        return await self.chunk_service._add_document_names(results)
 
     async def hybrid_search(self, q: str, top_k: int = 5) -> list[dict]:
-        return await self.chunk_service.hybrid_search(q, top_k=top_k)
+        results = await self.chunk_service.hybrid_search(q, top_k=top_k)
+        return await self.chunk_service._add_document_names(results)
 
     async def reranked_search(self, q: str, top_k: int = 5) -> list[dict]:
-        return await self.chunk_service.reranked_search(q, top_k=top_k)
+        results = await self.chunk_service.reranked_search(q, top_k=top_k)
+        return await self.chunk_service._add_document_names(results)
 
     async def compare_search(self, q: str, top_k: int = 5) -> dict:
         import asyncio
