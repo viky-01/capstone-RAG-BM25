@@ -90,12 +90,13 @@ class BackendClient:
         mode: str,
         query: str,
         top_k: int = 5,
-    ) -> list:
+    ):
         routes = {
             "bm25": "BM25",
             "dense": "dense",
             "hybrid": "hybrid",
             "reranked": "reranked",
+            "compare": "compare",
         }
         path = routes.get(mode, mode)
         with httpx.Client(timeout=self.timeout) as client:
