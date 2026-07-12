@@ -294,13 +294,15 @@ def page_search():
 
         if mode[0] == "compare":
             st.success("Comparison complete")
-            c1, c2, c3, c4 = st.columns(4)
+            c1, c2 = st.columns(2)
             with c1:
                 st.markdown("**BM25**")
                 st.dataframe(results.get("bm25", []), use_container_width=True, hide_index=True)
             with c2:
                 st.markdown("**Dense**")
                 st.dataframe(results.get("dense", []), use_container_width=True, hide_index=True)
+
+            c3, c4 = st.columns(2)
             with c3:
                 st.markdown("**Hybrid**")
                 st.dataframe(results.get("hybrid", []), use_container_width=True, hide_index=True)
