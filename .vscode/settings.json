@@ -1,3 +1,4 @@
 {
-  "python.defaultInterpreterPath": "${workspaceFolder}/frontend/.venv/Scripts/python.exe"
+  "python.defaultInterpreterPath": "${workspaceFolder}/frontend/.venv/Scripts/python.exe",
+  "python-envs.pythonProjects": []
 }
