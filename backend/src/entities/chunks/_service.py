@@ -249,3 +249,19 @@ class ChunkService(BaseService):
             self.invalidate_bm25_cache()
         except Exception as e:
             logger.error(f"Failed to clean up DB chunks for doc {document_id}: {e}")
+
+    async def _add_document_names(self, results: list[dict]) -> list[dict]:
+        if not results:
+            return results
+        doc_ids = list({int(r["document_id"]) for r in results if r.get("document_id")})
+        if not doc_ids:
+            return results
+        documents = await self.document_repository.list(
+            page_size=len(doc_ids),
+            filter_by={"id__in": ",".join(map(str, doc_ids))},
+        )
+        doc_map = {str(doc.id): doc.title for doc in documents}
+        for r in results:
+            doc_id = str(r.get("document_id", ""))
+            r["document_name"] = doc_map.get(doc_id, "Unknown")
+        return results
