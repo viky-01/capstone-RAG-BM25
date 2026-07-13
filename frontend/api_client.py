@@ -1,3 +1,4 @@
+import os
 from typing import Any, Dict, Optional
 
 import httpx
@@ -14,6 +15,7 @@ class BackendClient:
     def __init__(self, base_url: str, token: str, timeout: float = 120.0):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.upload_timeout = float(os.getenv("API_UPLOAD_TIMEOUT", "300.0"))
         self._headers = {"Authorization": f"Bearer {token}"}
 
     def _handle(self, response: httpx.Response) -> Any:
@@ -61,7 +63,7 @@ class BackendClient:
             self._handle(response)
 
     def upload_document(self, filename: str, content: bytes, content_type: str) -> dict:
-        with httpx.Client(timeout=self.timeout) as client:
+        with httpx.Client(timeout=self.upload_timeout) as client:
             response = client.post(
                 f"{self.base_url}/api/v1/documents/upload",
                 headers=self._headers,
